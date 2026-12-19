@@ -6,12 +6,14 @@ const list = $('#list');
 let TODAY = '';
 let DEMO = false;
 
-// ── 新建活动：三个页签 ──
+// ── 新建活动：两个页签（AI 新建 = 导入文件 + 一句话描述并排在同一屏；手动填写） ──
 function setQuickTab(name) {
-  document.querySelectorAll('.quick-tab').forEach((t) => t.classList.toggle('on', t.dataset.qt === name));
-  ['import', 'brief', 'manual'].forEach((k) => {
-    $(`#pane-${k}`).hidden = k !== name;
-  });
+  const ai = name === 'ai' || name === 'brief' || name === 'import';
+  document.querySelectorAll('.quick-tab').forEach((t) => t.classList.toggle('on', t.dataset.qt === (ai ? 'ai' : 'manual')));
+  const paneAi = $('#pane-ai');
+  const paneManual = $('#pane-manual');
+  if (paneAi) paneAi.hidden = !ai;
+  if (paneManual) paneManual.hidden = ai;
 }
 document.addEventListener('click', (e) => {
   const t = e.target.closest('.quick-tab');
@@ -230,6 +232,7 @@ $('#briefBtn').addEventListener('click', async () => {
     const r = await api('/api/ai/parse-brief', { method: 'POST', body: { text } });
     setQuickTab('manual');
     const n = fill(r.fields);
+    $('#briefNote').textContent = `${r.source === 'ai' ? 'AI 已解析' : '已用本地规则解析'}，填了 ${n} 项；请核对后点「创建并生成策划案」。`;
     toast(`${r.source === 'ai' ? 'AI 已解析' : '已用本地规则解析'}，填了 ${n} 项${r.note ? `（${r.note}）` : ''}`, 'ok');
     $('#f_title').focus();
   } catch (e) {
@@ -287,7 +290,8 @@ list.addEventListener('click', async (e) => {
   }
 });
 
-// 支持 ?tab=brief / manual 直达
+// 支持 ?tab=manual 直达（?tab=brief / import / ai 都落在「AI 新建」页签）
 const qt = new URLSearchParams(location.search).get('tab');
-if (qt === 'brief' || qt === 'manual') setQuickTab(qt);
+if (qt === 'manual') setQuickTab('manual');
+else if (qt === 'brief' || qt === 'import' || qt === 'ai') setQuickTab('ai');
 init();

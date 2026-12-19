@@ -188,8 +188,8 @@ try {
   await goto(`${BASE}/`);
   await shot('01-工作台首页.png');
 
-  // 一句话建活动：切到「一句话描述」页签，让 AI 解析回填表单（只填表，不提交）
-  await evalJs(`document.querySelector('.quick-tab[data-qt="brief"]').click()`);
+  // 一句话建活动：点「AI 新建」页签（导入文件 + 一句话描述同屏），让 AI 解析回填表单（只填表，不提交）
+  await evalJs(`document.querySelector('.quick-tab[data-qt="ai"]').click()`);
   await sleep(300);
   await evalJs(`(() => {
     document.querySelector('#brief').value = '12月26日下午在黎黄陂路办一场20人的老街漫步，预算1500元';

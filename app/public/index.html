@@ -23,40 +23,44 @@
       <div class="home-head">
         <div>
           <h1 class="page-title">活动工作台</h1>
-          <p class="page-sub">三选一，30 秒建好一场活动；发布后自动收报名、发提醒，活动后出一页小结。</p>
+          <p class="page-sub">导入文件或一句话描述，AI 帮你把活动建好；也可以手动填写。发布后自动收报名、发提醒，活动后出一页小结。</p>
         </div>
       </div>
 
       <section class="card" id="newCard">
         <div class="quick-tabs" role="tablist">
-          <div class="quick-tab on" data-qt="import" role="tab"><span class="no">1</span>导入文件</div>
-          <div class="quick-tab" data-qt="brief" role="tab"><span class="no">2</span>一句话描述</div>
-          <div class="quick-tab" data-qt="manual" role="tab"><span class="no">3</span>手动填写</div>
+          <div class="quick-tab on" data-qt="ai" role="tab"><span class="no">1</span>AI 新建 <span class="qt-tab-sub">导入文件 / 一句话</span></div>
+          <div class="quick-tab" data-qt="manual" role="tab"><span class="no">2</span>手动填写</div>
         </div>
 
-        <div class="qt-pane" id="pane-import">
-          <p class="small muted" style="margin:0 0 10px">把活动通知、策划方案或海报拖进来，AI 识别后自动建好活动，并生成策划案、预算和宣传文案。</p>
-          <div id="dropzone" class="dropzone">
-            <input id="fileInput" type="file" hidden accept=".txt,.md,.markdown,.docx,.xlsx,.csv,.json,.html,.htm,.jpg,.jpeg,.png,.webp,.gif" />
-            <button class="btn primary" id="pickBtn" type="button">选择文件，自动生成</button>
-            <span class="small muted">或把文件拖到这里 · 支持 docx / xlsx / txt / md / csv / 图片，≤ 8 MB</span>
+        <!-- 页签 1：AI 新建 —— 导入文件 + 一句话描述放在同一屏，两种方式二选一 -->
+        <div class="qt-pane" id="pane-ai">
+          <div class="qt-block" id="block-import">
+            <div class="qt-block-head"><span class="qt-kicker">方式 A</span><b>导入文件</b><span class="small muted">把活动通知、策划方案或海报拖进来，AI 识别后自动建好活动，并生成策划案、预算和宣传文案。</span></div>
+            <div id="dropzone" class="dropzone">
+              <input id="fileInput" type="file" hidden accept=".txt,.md,.markdown,.docx,.xlsx,.csv,.json,.html,.htm,.jpg,.jpeg,.png,.webp,.gif" />
+              <button class="btn primary" id="pickBtn" type="button">选择文件，自动生成</button>
+              <span class="small muted">或把文件拖到这里 · 支持 docx / xlsx / txt / md / csv / 图片，≤ 8 MB</span>
+            </div>
+            <ol id="importSteps" class="import-steps" hidden>
+              <li data-step="0">上传文件</li>
+              <li data-step="1">读取内容</li>
+              <li data-step="2">AI 识别并生成活动、策划案与文案（约 20–60 秒）</li>
+              <li data-step="3">进入活动管理页</li>
+            </ol>
+            <div id="importError" class="notice red" hidden></div>
           </div>
-          <ol id="importSteps" class="import-steps" hidden>
-            <li data-step="0">上传文件</li>
-            <li data-step="1">读取内容</li>
-            <li data-step="2">AI 识别并生成活动、策划案与文案（约 20–60 秒）</li>
-            <li data-step="3">进入活动管理页</li>
-          </ol>
-          <div id="importError" class="notice red" hidden></div>
-        </div>
 
-        <div class="qt-pane" id="pane-brief" hidden>
-          <p class="small muted" style="margin:0 0 10px">说清时间、地点和人数，AI 帮你填好表单，你再核对。</p>
-          <div class="brief-row">
-            <input id="brief" type="text" class="grow" placeholder="例如：12月26日下午在黎黄陂路办一场20人的老街漫步，预算1500元" />
-            <button class="btn primary" id="briefBtn" type="button">AI 帮我填表</button>
+          <div class="qt-or"><span>或者</span></div>
+
+          <div class="qt-block" id="block-brief">
+            <div class="qt-block-head"><span class="qt-kicker">方式 B</span><b>一句话描述</b><span class="small muted">说清时间、地点和人数，AI 帮你填好表单，你再核对。</span></div>
+            <div class="brief-row">
+              <input id="brief" type="text" class="grow" placeholder="例如：12月26日下午在黎黄陂路办一场20人的老街漫步，预算1500元" />
+              <button class="btn primary" id="briefBtn" type="button">AI 帮我填表</button>
+            </div>
+            <div id="briefNote" class="small muted" style="margin-top: 8px"></div>
           </div>
-          <div id="briefNote" class="small muted" style="margin-top: 8px"></div>
         </div>
 
         <div class="qt-pane" id="pane-manual" hidden>

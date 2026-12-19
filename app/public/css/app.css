@@ -279,13 +279,22 @@ td input { padding: 5px 7px; min-height: 30px; }
 
 .brief-row { display: flex; gap: 10px; flex-wrap: wrap; }
 
-/* ── 首页：新建活动三合一页签 ── */
+/* 显式 hidden 一律隐藏（避免被 .import-steps 等 display 规则覆盖） */
+[hidden] { display: none !important; }
+
+/* ── 首页：新建活动页签（AI 新建 = 导入文件 + 一句话） ── */
 .quick-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: -4px 0 16px; }
 .quick-tab { padding: 9px 16px 10px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; font-size: 15px; user-select: none; display: inline-flex; align-items: center; gap: 7px; }
 .quick-tab .no { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: #efe9de; color: var(--muted); }
 .quick-tab:hover { color: var(--accent); }
 .quick-tab.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
 .quick-tab.on .no { background: var(--accent); color: var(--on-accent); }
+.quick-tab .qt-tab-sub { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 2px; }
+.qt-block-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+.qt-block-head b { font-size: 15px; }
+.qt-kicker { font-size: 11px; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 99px; padding: 0 7px; line-height: 18px; }
+.qt-or { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; color: var(--muted); font-size: 12px; }
+.qt-or::before, .qt-or::after { content: ''; flex: 1; border-top: 1px dashed var(--line); }
 .ai-flash { animation: flash 1.6s ease-out 1; }
 @keyframes flash { 0%, 40% { background: #e5f2ec; } 100% { background: var(--surface); } }
 .home-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
