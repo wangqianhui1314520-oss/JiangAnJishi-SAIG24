@@ -1,12 +1,14 @@
 // 江岸集事 · AI 连通性自检
-// 用法：node tools/ai-check.mjs
+// 用法：node tools/ai-check.mjs [--image]
 // 依次检查：密钥与模型配置 → 一句话解析 → 策划案草稿 → 文案草稿，并打印耗时与 token 用量。
+// 加 --image 时额外实测一次海报 AI 生图（qwen-image-3.0-pro，约 1 分钟）。
 
-import { aiStatus, parseBrief, aiPlan, aiCopy } from '../app/lib/ai.mjs';
+import { aiStatus, parseBrief, aiPlan, aiCopy, imageAiStatus, aiPosterImage } from '../app/lib/ai.mjs';
 import { nowCN } from '../app/lib/util.mjs';
 
 const status = aiStatus();
 console.log('配置：', JSON.stringify(status));
+console.log('生图配置：', JSON.stringify(imageAiStatus()));
 if (!status.configured) {
   console.log('未配置密钥，跳过联网检查。');
   process.exit(0);
@@ -48,3 +50,13 @@ const copy = await aiCopy(ev, plan.plan, 'http://localhost:3210/e/ai-check');
 show('文案草稿', copy);
 console.log('  标题：', copy.copy.wechat.titles.join(' / '));
 console.log('  链接已嵌入：', copy.copy.wechat.body.includes('http://localhost:3210/e/ai-check'));
+
+if (process.argv.includes('--image')) {
+  if (!imageAiStatus().configured) {
+    console.log('未配置 IMAGE_API_KEY，跳过生图检查（读取顺序：IMAGE_API_KEY → .env → ~/.jiangan-jishi/ai.env → SAIG_API_KEY）。');
+  } else {
+    const img = await aiPosterImage(ev);
+    console.log(`海报插画：模型 ${img.model}，${(img.buf.length / 1024 / 1024).toFixed(2)} MB，${(img.ms / 1000).toFixed(1)} 秒`);
+    console.log('  提示词：', img.prompt.slice(0, 60) + '…');
+  }
+}
