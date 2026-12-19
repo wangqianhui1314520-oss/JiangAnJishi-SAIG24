@@ -16,6 +16,11 @@ const SANS = "'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif";
 const SERIF = "'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif";
 const NO_LINE_START = '，。、；：）」』！？》〉%';
 
+function rgba(hex, a) {
+  const n = parseInt(String(hex).replace('#', ''), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   if (ctx.roundRect) return ctx.roundRect(x, y, w, h, r);
@@ -83,7 +88,7 @@ function fitText(ctx, text, { maxWidth, maxLines, size, minSize, weight, family,
   return { fontSize, lines, lineHeight: fontSize * lineHeight };
 }
 
-export function drawPoster(canvas, ev, { theme = 'vermilion', size = '9:16', link = '' } = {}) {
+export function drawPoster(canvas, ev, { theme = 'vermilion', size = '9:16', link = '', aiBg = null } = {}) {
   const [W, H] = SIZES[size] || SIZES['9:16'];
   canvas.width = W;
   canvas.height = H;
@@ -104,6 +109,22 @@ export function drawPoster(canvas, ev, { theme = 'vermilion', size = '9:16', lin
   g.addColorStop(1, t.bg2);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
+
+  // AI 生成的插画底图（可选）：铺满画布，再压一层主题色渐变保证文字可读
+  if (aiBg && aiBg.naturalWidth) {
+    const iw = aiBg.naturalWidth;
+    const ih = aiBg.naturalHeight;
+    const sc = Math.max(W / iw, H / ih);
+    const dw = iw * sc;
+    const dh = ih * sc;
+    ctx.drawImage(aiBg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    const g2 = ctx.createLinearGradient(0, 0, 0, H);
+    g2.addColorStop(0, rgba(t.bg, 0.82));
+    g2.addColorStop(0.55, rgba(t.bg2, 0.68));
+    g2.addColorStop(1, rgba(t.bg2, 0.92));
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, W, H);
+  }
 
   // 装饰圆
   ctx.save();
@@ -141,6 +162,18 @@ export function drawPoster(canvas, ev, { theme = 'vermilion', size = '9:16', lin
   ctx.fillText('江岸', sx + seal / 2, sy + 14);
   ctx.fillText('集事', sx + seal / 2, sy + 68);
   ctx.textAlign = 'left';
+
+  // 用了 AI 插画底图时，在印章下方标注「AI 生成插画」
+  if (aiBg && aiBg.naturalWidth) {
+    ctx.font = `600 24px ${SANS}`;
+    const label = 'AI 生成插画';
+    const bw = ctx.measureText(label).width + 28;
+    ctx.fillStyle = t.accent;
+    roundRect(ctx, W - pad - bw, 268, bw, 40, 20);
+    ctx.fill();
+    ctx.fillStyle = t.bg;
+    ctx.fillText(label, W - pad - bw + 14, 277);
+  }
 
   const drawBody = (s) => {
     let y = 150;

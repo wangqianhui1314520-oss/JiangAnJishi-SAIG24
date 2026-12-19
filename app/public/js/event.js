@@ -8,7 +8,7 @@ let ev = null;
 let tab = qs('tab') || 'overview';
 let meta = { types: [] };
 let dirty = false;
-const posterOpts = { theme: localStorage.getItem('jj_poster_theme') || 'vermilion', size: '9:16' };
+const posterOpts = { theme: localStorage.getItem('jj_poster_theme') || 'vermilion', size: '9:16', aiBg: localStorage.getItem('jj_poster_ai_bg') === '1' };
 
 // 五步向导：每一步包含一个或两个页面
 const STEPS = [
@@ -23,7 +23,7 @@ const PAGE_GUIDE = {
   overview: '填主题、时间、地点和名额，保存后进入下一步。',
   plan: '让 AI 起草或直接改。点文字即可修改，改完保存。',
   copy: '各渠道文案可直接改，点「复制」就能用。',
-  poster: '选配色和尺寸，下载 PNG。二维码指向报名页。',
+  poster: '选配色和尺寸，下载 PNG。二维码指向报名页。也可用 AI 生图做海报底图。',
   reg: '发布后报名页开放。手机号在页面与导出中均为掩码。',
   remind: '到点自动发送。「时间模拟」可现场演示。',
   wrap: '填写亮点与待改进，导出小结，按约定清除报名信息。',
@@ -38,7 +38,7 @@ const AI_PRESETS = {
   overview: { kind: 'fields', presets: ['帮我想一句副标题', '推荐目标受众'] },
   plan: { kind: 'plan', presets: ['重新生成更紧凑的流程', '把预算压到预算上限以内', '增加一个互动环节'] },
   copy: { kind: 'copy', presets: ['语气更年轻一点', '更正式一点', '缩短一半'] },
-  poster: { kind: null, note: '海报不需要 AI：选配色和尺寸即可，内容取自活动信息和策划案亮点。' },
+  poster: { kind: null, note: '海报页可用 AI 生图（qwen-image-3.0-pro）生成海报底图；也可直接选配色和尺寸下载。' },
   reg: { kind: null, note: '报名数据涉及个人信息，AI 不参与。' },
   remind: { kind: null, note: '提醒按规则自动发送，不需要 AI。' },
   wrap: { kind: 'wrap', presets: ['根据数据生成小结', '润色亮点和待改进'] },
@@ -740,6 +740,15 @@ function renderPoster() {
           <label>报名二维码指向</label>
           <input type="text" readonly value="${esc(ev.public_url)}" />
         </div>
+        <div>
+          <label>AI 海报插画（qwen-image-3.0-pro）</label>
+          <div class="btn-row">
+            <button class="btn" data-act="poster-ai">${ev.ai_poster ? '重新生成 AI 插画' : '生成 AI 海报插画'}</button>
+            ${ev.ai_poster ? `<label class="inline"><input type="checkbox" id="paiBg" ${posterOpts.aiBg ? 'checked' : ''} /> 用作海报底图</label>` : ''}
+          </div>
+          ${ev.ai_poster ? `<img src="${esc(ev.ai_poster)}" alt="AI 海报插画" style="max-width:200px;border-radius:8px;border:1px solid var(--line);margin-top:8px" />` : ''}
+          <div class="notice" style="margin-top:8px">${ev.ai_poster ? 'AI 生成内容已标注「AI 生成插画」（印在海报右上角印章下方）。' : '可选：调用 qwen-image-3.0-pro 生成一张江岸插画作海报底图（约 1 分钟）；不生成也能照常下载海报。'}</div>
+        </div>
         <div class="btn-row"><button class="btn primary" data-act="poster-download">下载 PNG</button></div>
         <div class="notice">海报内容取自活动信息与策划案亮点。改完标题、时间、地点后回到本页即可重新出图。</div>
       </div>
@@ -748,9 +757,29 @@ function renderPoster() {
   </div>`;
 }
 
+let posterAiImg = null;
+let posterAiImgUrl = '';
 function redrawPoster() {
   const canvas = $('#poster');
-  if (canvas) drawPoster(canvas, ev, { ...posterOpts, link: ev.public_url });
+  if (!canvas) return;
+  const base = { ...posterOpts, link: ev.public_url };
+  if (!posterOpts.aiBg || !ev.ai_poster) {
+    drawPoster(canvas, ev, base);
+    return;
+  }
+  if (posterAiImg && posterAiImgUrl === ev.ai_poster) {
+    drawPoster(canvas, ev, { ...base, aiBg: posterAiImg });
+    return;
+  }
+  drawPoster(canvas, ev, base);
+  const img = new Image();
+  img.onload = () => {
+    posterAiImg = img;
+    posterAiImgUrl = ev.ai_poster;
+    const c = $('#poster');
+    if (c) drawPoster(c, ev, { ...posterOpts, link: ev.public_url, aiBg: img });
+  };
+  img.src = ev.ai_poster;
 }
 
 // ── 报名 ──
@@ -1117,6 +1146,18 @@ const actions = {
   'export-csv': () => download(`/api/events/${id}/registrations.csv`),
   print: () => window.print(),
   'copy-field': (btn) => copyText(val(`#${btn.dataset.id}`)),
+  'poster-ai': () =>
+    run(async () => {
+      toast('AI 生图约需 1 分钟，请稍候…');
+      const r = await api(`/api/events/${id}/ai/poster`, { method: 'POST', body: {} });
+      ev.ai_poster = r.url;
+      posterOpts.aiBg = true;
+      localStorage.setItem('jj_poster_ai_bg', '1');
+      posterAiImg = null;
+      posterAiImgUrl = '';
+      render();
+      toast(`AI 海报插画已生成（${r.model}，${Math.round(r.ms / 1000)} 秒）`, 'ok');
+    }),
   'poster-download': () =>
     run(async () => {
       const canvas = $('#poster');
@@ -1282,12 +1323,17 @@ document.addEventListener('change', (e) => {
     posterOpts.size = e.target.value;
     redrawPoster();
   }
+  if (e.target.id === 'paiBg') {
+    posterOpts.aiBg = e.target.checked;
+    localStorage.setItem('jj_poster_ai_bg', posterOpts.aiBg ? '1' : '0');
+    redrawPoster();
+  }
   if (e.target.id === 'checkAi') AI.checkAi = e.target.checked;
-  if (e.target.closest('#panel') && !e.target.matches('[name="ptheme"], #psize')) setDirty(true);
+  if (e.target.closest('#panel') && !e.target.matches('[name="ptheme"], #psize, #paiBg')) setDirty(true);
 });
 
 document.addEventListener('input', (e) => {
-  if (e.target.closest('#panel') && !e.target.matches('#psize')) setDirty(true);
+  if (e.target.closest('#panel') && !e.target.matches('#psize, #paiBg')) setDirty(true);
   if (!e.target.matches('[data-bf]')) return;
   const tr = e.target.closest('tr');
   const qty = Number(tr.querySelector('[data-bf="qty"]').value) || 0;

@@ -4,7 +4,7 @@
 
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -14,13 +14,14 @@ import { generatePlan, buildBudget, budgetTotal, budgetNote, renderPlanMd, detec
 import { generateCopy, renderCopyTxt } from './lib/copy.mjs';
 import { buildReminders, runDue, sendReminder, sendConfirm } from './lib/reminder.mjs';
 import { wrapStats, renderWrapMd } from './lib/wrap.mjs';
-import { aiStatus, aiPlan, aiCopy, aiWrap, aiFields, parseBrief, aiImport, diffPlan, diffCopy, aiCheck, aiChatStream } from './lib/ai.mjs';
+import { aiStatus, aiPlan, aiCopy, aiWrap, aiFields, parseBrief, aiImport, diffPlan, diffCopy, aiCheck, aiChatStream, imageAiStatus, aiPosterImage } from './lib/ai.mjs';
 import { runChecks, trimBudgetToCap } from './lib/check.mjs';
 import { ACCEPT_EXTS, MAX_FILE_BYTES, extOf, isImage } from './lib/doc.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const PUBLIC = join(ROOT, 'app', 'public');
 const DB_PATH = process.env.DB_PATH || join(ROOT, 'app', 'data', 'jiangan.sqlite');
+const AI_IMAGE_DIR = join(ROOT, 'app', 'data', 'ai');
 const PORT = Number(process.env.PORT) || 3210;
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
 const BASE_URL = (process.env.BASE_URL || '').replace(/\/+$/, '');
@@ -145,6 +146,14 @@ function fullEvent(ev, req) {
     reminders: db.prepare("SELECT * FROM reminders WHERE event_id = ? ORDER BY due_at = '', due_at").all(ev.id),
     stats: wrapStats(db, ev),
     public_url: eventLink(req, ev),
+    ai_poster: (() => {
+      const f = join(AI_IMAGE_DIR, `${ev.id}.png`);
+      try {
+        return existsSync(f) ? `/api/events/${ev.id}/ai/poster?v=${statSync(f).mtimeMs}` : null;
+      } catch {
+        return null;
+      }
+    })(),
   };
 }
 
@@ -288,6 +297,32 @@ async function aiWithDemo(kind, ev, instruction, runner, fallback) {
 }
 
 on('GET', '/api/ai/status', (req, res) => json(res, 200, { ...aiStatus(), demo_mode: demoMode }));
+on('GET', '/api/ai/image/status', (req, res) => json(res, 200, { ...imageAiStatus(), demo_mode: demoMode }));
+
+// ── AI 生图：海报插画（qwen-image-3.0-pro，OpenAI 兼容 images/generations） ──
+on('POST', '/api/events/:id/ai/poster', async (req, res, p) => {
+  const ev = getEvent(db, p.id);
+  if (!ev) return json(res, 404, { error: '活动不存在' });
+  if (!imageAiStatus().enabled) return json(res, 400, { error: '未配置 AI 生图密钥（IMAGE_API_KEY），请在 .env 或 ai.env 中填写' });
+  if (!aiGuard(res, ev.id)) return;
+  try {
+    const r = await aiPosterImage(ev);
+    mkdirSync(AI_IMAGE_DIR, { recursive: true });
+    writeFileSync(join(AI_IMAGE_DIR, `${ev.id}.png`), r.buf);
+    writeFileSync(join(AI_IMAGE_DIR, `${ev.id}.json`), JSON.stringify({ prompt: r.prompt, model: r.model, ms: r.ms, at: nowCN(), bytes: r.buf.length }));
+    audit(db, ev.id, 'AI 生成海报插画', `${r.model}，耗时 ${(r.ms / 1000).toFixed(1)} 秒；提示词：${r.prompt.slice(0, 80)}…`);
+    return json(res, 200, { ok: true, url: `/api/events/${ev.id}/ai/poster?v=${Date.now()}`, prompt: r.prompt, model: r.model, ms: r.ms, bytes: r.buf.length });
+  } catch (e) {
+    return json(res, 502, { error: `AI 生图失败：${e.message || e}` });
+  }
+});
+
+on('GET', '/api/events/:id/ai/poster', (req, res, p) => {
+  const f = join(AI_IMAGE_DIR, `${p.id}.png`);
+  if (!existsSync(f)) return json(res, 404, { error: '还没有 AI 海报插画' });
+  res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' });
+  return res.end(readFileSync(f));
+});
 
 on('POST', '/api/ai/mode', async (req, res) => {
   const b = await readBody(req);

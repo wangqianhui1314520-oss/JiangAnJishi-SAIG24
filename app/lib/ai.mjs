@@ -811,3 +811,91 @@ export async function aiChatStream(ev, messages, onDelta, ctx = {}, onTool = nul
     break;
   }
 }
+
+// ───────────────────────── AI 生图（海报插画） ─────────────────────────
+// 接口：https://llm.markyin.com/v1/images/generations（OpenAI 兼容），模型 qwen-image-3.0-pro。
+// 密钥读取顺序：环境变量 IMAGE_API_KEY → 项目 .env → 用户目录 .jiangan-jishi/ai.env → 环境变量 SAIG_API_KEY。
+const IMAGE_BASE = (process.env.IMAGE_BASE_URL || 'https://llm.markyin.com/v1').replace(/\/+$/, '');
+const IMAGE_MODEL = process.env.IMAGE_MODEL || 'qwen-image-3.0-pro';
+const IMAGE_TIMEOUT_MS = Number(process.env.IMAGE_TIMEOUT_MS) || 180000;
+
+let cachedImageKey = '';
+export function imageApiKey() {
+  if (cachedImageKey) return cachedImageKey;
+  const local = readEnvFile(join(ROOT, '.env'));
+  const home = readEnvFile(join(homedir(), '.jiangan-jishi', 'ai.env'));
+  cachedImageKey = process.env.IMAGE_API_KEY || local.IMAGE_API_KEY || home.IMAGE_API_KEY || process.env.SAIG_API_KEY || '';
+  return cachedImageKey;
+}
+
+export function imageAiStatus() {
+  const configured = !!imageApiKey();
+  return { enabled: ENABLED && configured, configured, model: IMAGE_MODEL, base_url: IMAGE_BASE, timeout_ms: IMAGE_TIMEOUT_MS };
+}
+
+/** 由活动信息生成海报插画提示词（只要插画，不要文字，方便海报上叠加标题与二维码） */
+export function posterImagePrompt(ev) {
+  const plan = (() => {
+    try {
+      return typeof ev.plan_json === 'string' ? JSON.parse(ev.plan_json) : ev.plan || null;
+    } catch {
+      return null;
+    }
+  })() || {};
+  const highlights = (plan.highlights || []).slice(0, 3).join('；');
+  const typeName = TYPE_NAMES[ev.activity_type] || '文化活动';
+  return [
+    `武汉江岸历史街区风格的节日活动海报插画底图，活动主题：「${ev.title}」`,
+    ev.subtitle ? `副标题：${ev.subtitle}` : '',
+    `活动类型：${typeName}`,
+    ev.venue ? `活动地点：${ev.venue}` : '',
+    highlights ? `画面元素：${highlights}` : '',
+    '风格：江岸老街人文手绘插画，暖色纸张质感，有节庆氛围，构图上部和下部留出空白以便叠加文字',
+    '要求：只画插画与场景，画面中不要出现任何文字、字母、数字、水印、二维码或 logo',
+  ].filter(Boolean).join('。');
+}
+
+/** 调用 qwen-image-3.0-pro 生成海报插画，返回图片二进制与元信息 */
+export async function aiPosterImage(ev, opts = {}) {
+  const key = imageApiKey();
+  if (!key) throw new Error('未配置 AI 生图密钥（IMAGE_API_KEY）');
+  const prompt = (opts.prompt || '').trim() || posterImagePrompt(ev);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), IMAGE_TIMEOUT_MS);
+  const started = Date.now();
+  try {
+    const res = await fetch(`${IMAGE_BASE}/images/generations`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: IMAGE_MODEL, prompt, n: 1, stream: false, response_format: 'url' }),
+      signal: controller.signal,
+    });
+    const raw = await res.text();
+    let data = null;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      throw new Error(`图片接口返回非 JSON（HTTP ${res.status}）：${raw.slice(0, 100)}`);
+    }
+    if (!res.ok) throw new Error(data?.error?.message || data?.message || `图片接口 HTTP ${res.status}`);
+    const item = (data.data || [])[0] || {};
+    let buf = null;
+    let mime = 'image/png';
+    if (item.url) {
+      const ir = await fetch(item.url, { signal: controller.signal });
+      if (!ir.ok) throw new Error(`下载生成的图片失败（HTTP ${ir.status}）`);
+      buf = Buffer.from(await ir.arrayBuffer());
+      mime = ir.headers.get('content-type') || 'image/png';
+    } else if (item.b64_json) {
+      buf = Buffer.from(item.b64_json, 'base64');
+    } else {
+      throw new Error('图片接口未返回 url 或 b64_json');
+    }
+    return { buf, mime, prompt, model: IMAGE_MODEL, ms: Date.now() - started };
+  } catch (e) {
+    if (e?.name === 'AbortError') throw new Error(`生图超时（>${Math.round(IMAGE_TIMEOUT_MS / 1000)} 秒）`);
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
