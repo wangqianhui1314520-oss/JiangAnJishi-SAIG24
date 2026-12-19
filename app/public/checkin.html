@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>签到核销 · 江岸集事</title>
+    <script src="/js/theme.js"></script>
+    <link rel="stylesheet" href="/css/app.css" />
+    <link rel="stylesheet" href="/css/theme.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand"><span class="seal">江岸<br />集事</span>江岸集事</div>
+      <span class="grow"></span>
+      <button type="button" class="btn sm theme-toggle" data-theme-toggle>☾ 深色</button>
+      <span class="sub">签到核销</span>
+    </header>
+    <main class="wrap narrow">
+      <div class="card">
+        <h2>签到核销</h2>
+        <p class="small muted" style="margin-top:0">输入报名成功后的票号（如 JJ-1A2B3C），核对信息后点「确认签到」。</p>
+        <div class="row">
+          <input id="ticket" type="text" placeholder="票号" class="grow" style="text-transform: uppercase" />
+          <button class="btn" id="lookup">查询</button>
+          <button class="btn primary" id="confirm">确认签到</button>
+        </div>
+        <div id="result" style="margin-top:16px"></div>
+      </div>
+    </main>
+    <script type="module" src="/js/checkin.js"></script>
+  </body>
+</html>

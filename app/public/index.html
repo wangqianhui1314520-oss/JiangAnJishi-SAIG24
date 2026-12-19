@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>江岸集事 · 文化活动策划和报名助手</title>
+    <script src="/js/theme.js"></script>
+    <link rel="stylesheet" href="/css/app.css" />
+    <link rel="stylesheet" href="/css/theme.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand"><span class="seal">江岸<br />集事</span>江岸集事</div>
+      <span class="sub">文化活动策划和报名助手</span>
+      <span class="grow"></span>
+      <span class="badge" id="aiBadge">AI 检测中…</span>
+      <button class="btn sm" id="demoBtn" type="button" title="开启后 AI 不联网，直接载入上次生成的草稿">演示模式：关</button>
+      <button type="button" class="btn sm theme-toggle" data-theme-toggle>☾ 深色</button>
+      <a class="btn sm" href="/checkin">签到核销</a>
+    </header>
+
+    <main class="wrap">
+      <div class="home-head">
+        <div>
+          <h1 class="page-title">活动工作台</h1>
+          <p class="page-sub">三选一，30 秒建好一场活动；发布后自动收报名、发提醒，活动后出一页小结。</p>
+        </div>
+      </div>
+
+      <section class="card" id="newCard">
+        <div class="quick-tabs" role="tablist">
+          <div class="quick-tab on" data-qt="import" role="tab"><span class="no">1</span>导入文件</div>
+          <div class="quick-tab" data-qt="brief" role="tab"><span class="no">2</span>一句话描述</div>
+          <div class="quick-tab" data-qt="manual" role="tab"><span class="no">3</span>手动填写</div>
+        </div>
+
+        <div class="qt-pane" id="pane-import">
+          <p class="small muted" style="margin:0 0 10px">把活动通知、策划方案或海报拖进来，AI 识别后自动建好活动，并生成策划案、预算和宣传文案。</p>
+          <div id="dropzone" class="dropzone">
+            <input id="fileInput" type="file" hidden accept=".txt,.md,.markdown,.docx,.xlsx,.csv,.json,.html,.htm,.jpg,.jpeg,.png,.webp,.gif" />
+            <button class="btn primary" id="pickBtn" type="button">选择文件，自动生成</button>
+            <span class="small muted">或把文件拖到这里 · 支持 docx / xlsx / txt / md / csv / 图片，≤ 8 MB</span>
+          </div>
+          <ol id="importSteps" class="import-steps" hidden>
+            <li data-step="0">上传文件</li>
+            <li data-step="1">读取内容</li>
+            <li data-step="2">AI 识别并生成活动、策划案与文案（约 20–60 秒）</li>
+            <li data-step="3">进入活动管理页</li>
+          </ol>
+          <div id="importError" class="notice red" hidden></div>
+        </div>
+
+        <div class="qt-pane" id="pane-brief" hidden>
+          <p class="small muted" style="margin:0 0 10px">说清时间、地点和人数，AI 帮你填好表单，你再核对。</p>
+          <div class="brief-row">
+            <input id="brief" type="text" class="grow" placeholder="例如：12月26日下午在黎黄陂路办一场20人的老街漫步，预算1500元" />
+            <button class="btn primary" id="briefBtn" type="button">AI 帮我填表</button>
+          </div>
+          <div id="briefNote" class="small muted" style="margin-top: 8px"></div>
+        </div>
+
+        <div class="qt-pane" id="pane-manual" hidden>
+          <form id="create">
+            <div class="grid">
+              <div class="field" style="grid-column: span 2">
+                <label for="f_title">活动主题 *</label>
+                <input id="f_title" type="text" required placeholder="例如：巷陌江岸 · 冬日老街漫步" />
+              </div>
+              <div class="field">
+                <label for="f_type">活动类型（留空自动识别）</label>
+                <select id="f_type">
+                  <option value="">自动识别</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f_subtitle">副标题 / 一句话介绍</label>
+                <input id="f_subtitle" type="text" placeholder="选填，用在文案和海报上" />
+              </div>
+              <div class="field">
+                <label for="f_date">日期</label>
+                <input id="f_date" type="date" />
+              </div>
+              <div class="field">
+                <label for="f_start">开始时间</label>
+                <input id="f_start" type="time" value="14:00" />
+              </div>
+              <div class="field">
+                <label for="f_end">结束时间</label>
+                <input id="f_end" type="time" value="16:30" />
+              </div>
+              <div class="field">
+                <label for="f_venue">地点</label>
+                <input id="f_venue" type="text" placeholder="例如：黎黄陂路片区" />
+              </div>
+              <div class="field">
+                <label for="f_address">详细地址（选填）</label>
+                <input id="f_address" type="text" placeholder="例如：武汉市江岸区黎黄陂路" />
+              </div>
+              <div class="field">
+                <label for="f_capacity">名额（人）</label>
+                <input id="f_capacity" type="number" min="1" max="500" value="30" />
+              </div>
+              <div class="field">
+                <label for="f_budget">预算上限（元，选填）</label>
+                <input id="f_budget" type="number" min="0" step="1" placeholder="例如：1500" />
+              </div>
+              <div class="field">
+                <label for="f_audience">目标受众</label>
+                <input id="f_audience" type="text" placeholder="例如：对城市文化感兴趣的市民" />
+              </div>
+              <div class="field">
+                <label for="f_organizer">主办方</label>
+                <input id="f_organizer" type="text" value="江岸区墨以文化" />
+              </div>
+              <div class="field">
+                <label for="f_fee">费用说明</label>
+                <input id="f_fee" type="text" value="免费参加" />
+              </div>
+              <div class="field">
+                <label for="f_contact">联系方式（选填）</label>
+                <input id="f_contact" type="text" placeholder="例如：报名页留言" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn primary" type="submit">创建并生成策划案</button>
+              <span class="small muted" style="align-self: center">创建后所有内容都能改</span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>已有活动 <span id="count" class="badge"></span></h2>
+          <a class="btn sm ghost" href="/e/sample-walk" target="_blank" rel="noopener">看看样例报名页 →</a>
+        </div>
+        <div id="list"></div>
+      </section>
+    </main>
+
+    <script type="module" src="/js/home.js"></script>
+  </body>
+</html>

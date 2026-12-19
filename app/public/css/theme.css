@@ -1,0 +1,123 @@
+/* 24 江岸集事 · 浅色 / 深色双主题：只覆盖配色，不改布局与业务逻辑。 */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #15120e;
+  --card: #1f1a14;
+  --ink: #f1e9dc;
+  --muted: #a89e90;
+  --line: #3a3227;
+  --accent: #e2604a;
+  --accent-2: #e08977;
+  --jade: #6fc3aa;
+  --gold: #d8b36a;
+  --warn: #e2b25c;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="dark"] body { background: var(--paper); color: var(--ink); }
+html[data-theme="dark"] input[type='text'],
+html[data-theme="dark"] input[type='number'],
+html[data-theme="dark"] input[type='date'],
+html[data-theme="dark"] input[type='time'],
+html[data-theme="dark"] input[type='datetime-local'],
+html[data-theme="dark"] input[type='tel'],
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea { background: #14100c; color: var(--ink); }
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: #8a8173; }
+html[data-theme="dark"] .btn { background: #241e17; }
+html[data-theme="dark"] .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff6e9; }
+html[data-theme="dark"] .btn.primary:hover { background: #c84b35; color: #fff; }
+html[data-theme="dark"] .btn.danger { color: #ff9a82; border-color: #6b3b33; }
+html[data-theme="dark"] .btn.danger:hover { background: #3a1f1a; }
+html[data-theme="dark"] .badge { background: #241e17; }
+html[data-theme="dark"] .badge.ok { border-color: #2e554a; background: #16332c; }
+html[data-theme="dark"] .badge.warn { border-color: #5a4726; background: #342a16; }
+html[data-theme="dark"] .badge.red { border-color: #6b3b33; background: #3a1f1a; }
+html[data-theme="dark"] .chip { background: #2a241c; }
+html[data-theme="dark"] th,
+html[data-theme="dark"] .tfoot td,
+html[data-theme="dark"] .kpi { background: #241e17; }
+html[data-theme="dark"] tbody tr:hover { background: #262019; }
+html[data-theme="dark"] [contenteditable]:hover { background: #2a231a; }
+html[data-theme="dark"] [contenteditable]:focus { background: #14100c; }
+html[data-theme="dark"] .notice { background: #2e2718; color: #e8d3a0; }
+html[data-theme="dark"] .notice.red { background: #3a1f1a; color: #ffb4a2; }
+html[data-theme="dark"] .notice.green { background: #16332c; color: #a9e0cf; }
+html[data-theme="dark"] .ticket { background: #241d15; }
+html[data-theme="dark"] .step .n { background: #2e271d; }
+html[data-theme="dark"] .step.done .n { background: #17352d; }
+html[data-theme="dark"] .seg button { background: #241e17; }
+html[data-theme="dark"] .fab { background: #2f7a67; color: #f0fbf7; }
+html[data-theme="dark"] .fab:hover { background: #388b76; }
+html[data-theme="dark"] .preset { background: #241e17; }
+html[data-theme="dark"] .draft { background: #201a14; }
+html[data-theme="dark"] .draft .pre { background: #241e17; }
+html[data-theme="dark"] .facts code { background: #2a241c; }
+html[data-theme="dark"] .elist { background: #1f1a14; }
+html[data-theme="dark"] .dropzone { background: #1d1812; }
+html[data-theme="dark"] .dropzone.over { background: #33201a; }
+html[data-theme="dark"] .import-steps li { background: #241e17; }
+html[data-theme="dark"] .import-steps li::before { background: #2e271d; }
+html[data-theme="dark"] .import-steps li.done { border-color: #2e554a; }
+html[data-theme="dark"] .import-steps li.done::before { background: #17352d; }
+html[data-theme="dark"] .import-steps li.fail { border-color: #6b3b33; }
+html[data-theme="dark"] .step.on .n,
+html[data-theme="dark"] .seg button.on,
+html[data-theme="dark"] .import-steps li.on::before { color: #fff6e9; }
+@media print {
+  html[data-theme="dark"] body { background: #fff; color: #000; }
+}
+/* 1.1 新设计令牌在深色下的取值（与 app.css 的 --bg / --surface 等对应） */
+html[data-theme="dark"] {
+  --bg: #15120e;
+  --surface: #1f1a14;
+  --surface-2: #241e17;
+  --ink: #f1e9dc;
+  --muted: #a89e90;
+  --faint: #7f776a;
+  --line: #3a3227;
+  --line-strong: #4a4032;
+  --accent: #e2604a;
+  --accent-2: #e08977;
+  --on-accent: #fff6e9;
+  --jade: #6fc3aa;
+  --jade-bg: #16332c;
+  --amber: #e2b25c;
+  --amber-bg: #342a16;
+  --red: #ff9a82;
+  --red-bg: #3a1f1a;
+  --gold: #d8b36a;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="dark"] body { background: var(--bg); color: var(--ink); }
+html[data-theme="dark"] .card { background: var(--surface); border-color: var(--line); }
+html[data-theme="dark"] .kpi .v { color: var(--ink); }
+html[data-theme="dark"] .stickybar { background: rgba(31, 26, 20, 0.94); border-top-color: var(--line); }
+html[data-theme="dark"] .step.on { background: #241e17; border-color: var(--line); }
+html[data-theme="dark"] .step:hover { background: #241e17; }
+html[data-theme="dark"] .quick-tab .no,
+html[data-theme="dark"] .step .n,
+html[data-theme="dark"] .bar { background: #2e271d; }
+html[data-theme="dark"] .quick-tab.on .no { background: var(--accent); color: var(--on-accent); }
+html[data-theme="dark"] .quick-tab.on { color: var(--ink); }
+html[data-theme="dark"] .table-scroll { border-color: var(--line); }
+html[data-theme="dark"] .table-scroll table td,
+html[data-theme="dark"] .table-scroll table th { border-bottom-color: #2e271d; }
+html[data-theme="dark"] th { background: #241e17; }
+html[data-theme="dark"] tbody tr:hover { background: #262019; }
+html[data-theme="dark"] .tfoot td { background: #241e17; }
+html[data-theme="dark"] .chip { background: #2a241c; color: var(--ink); }
+html[data-theme="dark"] code { background: #2a241c; }
+html[data-theme="dark"] .drawer { background: var(--surface); }
+html[data-theme="dark"] .drawer .foot { background: var(--surface-2); }
+html[data-theme="dark"] .drawer .foot textarea { background: #14100c; }
+html[data-theme="dark"] .msg.user { color: var(--on-accent); }
+html[data-theme="dark"] .msg.ai { background: var(--surface-2); border-color: var(--line); }
+html[data-theme="dark"] .tool-note { background: var(--jade-bg); color: var(--jade); }
+html[data-theme="dark"] .diff-tag { background: var(--jade-bg); color: var(--jade); border-color: #2e554a; }
+html[data-theme="dark"] .adopt-list { background: var(--surface-2); border-color: var(--line); }
+html[data-theme="dark"] .issue { background: var(--surface); border-color: var(--line); }
+html[data-theme="dark"] .skeleton { background: linear-gradient(90deg, #2a241c 25%, #332b21 37%, #2a241c 63%); background-size: 400% 100%; }
+html[data-theme="dark"] .ai-tab.on { color: var(--accent); }
+html[data-theme="dark"] .theme-toggle { color: var(--ink); }

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>活动管理 · 江岸集事</title>
+    <script src="/js/theme.js"></script>
+    <link rel="stylesheet" href="/css/app.css" />
+    <link rel="stylesheet" href="/css/theme.css" />
+    <script src="/vendor/qrcode.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" style="color: inherit; text-decoration: none"><span class="seal">江岸<br />集事</span>江岸集事</a>
+      <span class="grow"></span>
+      <span id="status"></span>
+      <button type="button" class="btn sm theme-toggle" data-theme-toggle>☾ 深色</button>
+      <a id="rsvpLink" class="btn sm" target="_blank" rel="noopener">报名页</a>
+      <a class="btn sm" href="/checkin" target="_blank" rel="noopener">签到核销</a>
+      <button id="publishBtn" class="btn primary sm" data-act="publish">发布活动</button>
+    </header>
+
+    <main class="wrap">
+      <h1 class="page-title" id="title">加载中…</h1>
+      <p class="page-sub" id="sub"></p>
+      <div class="event-layout">
+        <aside class="stepnav no-print">
+          <ol class="steps" id="steps"></ol>
+          <div class="tip">每步做完点右下角「下一步」；左侧可随时跳回任意一步。</div>
+        </aside>
+        <div class="event-main" id="panel"></div>
+      </div>
+    </main>
+
+    <button class="fab no-print" id="aiFab" data-act="ai-open"><span class="ai-dot" id="aiDot"></span>AI 助手</button>
+    <aside class="drawer no-print" id="aiDrawer" aria-label="AI 助手">
+      <header>
+        <b>AI 助手</b>
+        <span class="badge" id="aiModel">检测中…</span>
+        <button class="close" data-act="ai-close" title="关闭">×</button>
+      </header>
+      <div class="ai-tabs" id="aiTabs">
+        <div class="ai-tab on" data-ai-tab="draft">起草</div>
+        <div class="ai-tab" data-ai-tab="check">检查</div>
+        <div class="ai-tab" data-ai-tab="chat">对话</div>
+      </div>
+      <div class="body" id="aiBody"></div>
+      <div class="foot" id="aiFoot"></div>
+    </aside>
+
+    <script type="module" src="/js/event.js"></script>
+  </body>
+</html>
